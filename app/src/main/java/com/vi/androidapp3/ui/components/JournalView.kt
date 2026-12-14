@@ -2,7 +2,6 @@ package com.vi.androidapp3.ui.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,14 +40,16 @@ import com.vi.androidapp3.data.Photo
 
 /**
  * Bottom sheet modal displaying captured historical photos, collection counts,
- * historical trivia notes, and the generated reward/discount code status.
+ * field notes, and the generated reward/discount code status.
  */
 @Composable
 fun JournalView(
     journalPhotos: List<Photo>,
     photoCount: Int,
     totalPhotoCount: Int,
-    photoRewardCode: String,
+    researcherRank: String,
+    researcherRankMessage: String,
+    hasObservatoryLogbookEntry: Boolean = false,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -100,8 +101,8 @@ fun JournalView(
 
             Divider(color = Color.White.copy(alpha = 0.1f))
 
-            Text("Capture at least 5 photos to unlock bonuses.", fontSize = 13.sp, color = Color.LightGray)
-            Text("Find all 9 and solve the curator's puzzle to unlock the $5000 grand prize draw entry.", fontSize = 13.sp, color = Color.LightGray)
+            Text(researcherRankMessage, fontSize = 13.sp, color = Color.LightGray)
+            Text("Capture all 9 clues and solve the Curator's puzzle to earn Master Lorekeeper status.", fontSize = 13.sp, color = Color.LightGray)
 
             Divider(color = Color.White.copy(alpha = 0.1f))
 
@@ -110,17 +111,17 @@ fun JournalView(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Discount Code:", fontWeight = FontWeight.Bold, color = Color.White)
+                Text("Researcher Rank:", fontWeight = FontWeight.Bold, color = Color.White)
                 Text(
-                    text = photoRewardCode,
+                    text = researcherRank,
                     fontWeight = FontWeight.Bold,
                     fontSize = 18.sp,
-                    color = if (photoRewardCode == "LOCKED") Color.Gray else Color(0xFF66BB6A)
+                    color = if (researcherRank == "Curious Visitor") Color(0xFFFFD54F) else Color(0xFF66BB6A)
                 )
             }
         }
 
-        if (journalPhotos.isEmpty()) {
+        if (journalPhotos.isEmpty() && !hasObservatoryLogbookEntry) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -141,6 +142,54 @@ fun JournalView(
             }
         } else {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                if (hasObservatoryLogbookEntry) {
+                    item {
+                        val storyLeadResId = context.resources.getIdentifier(
+                            "item_observatory_story_lead",
+                            "drawable",
+                            context.packageName
+                        )
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Color(0xFF22262F), RoundedCornerShape(12.dp))
+                                .padding(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            if (storyLeadResId != 0) {
+                                Image(
+                                    painter = painterResource(id = storyLeadResId),
+                                    contentDescription = "Sanson's Observatory Logbook",
+                                    contentScale = ContentScale.Fit,
+                                    modifier = Modifier
+                                        .size(72.dp)
+                                        .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(8.dp))
+                                        .padding(6.dp)
+                                )
+                            }
+
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "Sanson's Observatory Logbook",
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFFFD54F),
+                                    fontSize = 16.sp
+                                )
+                                Text(
+                                    text = "“Large tracks visible below Tunnel Mountain after last snowfall. Not bear. Not boot. Direction suggests possible cave access above the timberline.”",
+                                    fontSize = 13.sp,
+                                    color = Color.LightGray
+                                )
+                            }
+                        }
+                    }
+                }
+
                 items(journalPhotos) { photo ->
                     val imageResId = context.resources.getIdentifier(photo.cameraImageName, "drawable", context.packageName)
                     val rotation = when (photo.id) {

@@ -323,10 +323,9 @@ private fun HowToPlaySheet(onDone: () -> Unit) {
 
         InstructionSection("1. Use the Corkboard", "Inside the museum, tap the corkboard to choose story leads and visit Banff locations.")
         InstructionSection("2. Collect Tools and Notes", "Tap objects in each scene. Some investigation may require inventory items, such as a shovel or crowbar.")
-        InstructionSection("3. Photograph Banff's History", "Many locations have photos. Find and take these photos to reveal puzzle clues and unlock discount rewards and endings.")
-        InstructionSection("4. Solve the Curator’s Puzzle", "Each photo reveals one red-circled letter. Collect and unscramble all 9 letters to solve the curator’s puzzle and qualify for the grand prize draw.")
-        InstructionSection("5. Submit Your Results", "At the end, submit your results. Photographing 5 to 6 photos unlocks a 10% discount. Photographing 7 to 9 unlocks a 20% discount. All 9 plus the curator’s puzzle solution unlocks the grand prize entry.")
-
+        InstructionSection("3. Photograph Banff's History", "Many locations have photos. Find and take these photos to reveal puzzle clues and advance your Researcher Rank.")
+        InstructionSection("4. Solve the Curator’s Puzzle", "Each photo reveals one red-circled letter. Collect and unscramble all 9 letters to solve the Curator’s puzzle and save the museum.")
+        InstructionSection("5. Earn Your Certificate", "Photographing 5–6 photos earns Field Scout rank, 7–8 earns Park Historian, and all 9 plus solving the Curator’s puzzle unlocks Master Lorekeeper status and a downloadable certificate.")
         Spacer(modifier = Modifier.height(24.dp))
     }
 }

@@ -1,4 +1,6 @@
 package com.vi.androidapp3.ui.components
+import com.vi.androidapp3.audio.GameSound
+import com.vi.androidapp3.audio.SoundManager
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -51,8 +53,9 @@ fun PocketGoldNuggetOverlay(
     val nuggetOpacity = remember { Animatable(0f) }
     val textOpacity = remember { Animatable(0f) }
 
-    // Spring entrance animation for the rare gold nugget reward
+    // Spring entrance animation and sound cue for the rare gold nugget reward
     LaunchedEffect(Unit) {
+        SoundManager.shared.play(GameSound.NUGGET_REVEAL, 0.85f)
         nuggetScale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow))
         nuggetOpacity.animateTo(1f, tween(300))
         delay(450)

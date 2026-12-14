@@ -76,7 +76,7 @@ fun BowFallsView(
     val rawHotspots = remember {
         listOf(
             SceneHotspot("buried_canister", "Buried Canister", Rect(185f, 1862f, 185f + 303f, 1862f + 253f)),
-            SceneHotspot("gaff_hook", "Gaff Hook", Rect(935f, 1698f, 935f + 154f, 1698f + 462f)),
+            SceneHotspot("gaff_hook", "Gaff Hook", Rect(835f, 1698f, 935f + 154f, 1698f + 462f)),
             SceneHotspot("douglas_fir_trees", "Douglas Fir Trees", Rect(844f, 0f, 844f + 446f, 1439f)),
             SceneHotspot("frozen_falls", "Frozen Falls", Rect(243f, 830f, 243f + 482f, 830f + 634f))
         )
@@ -253,7 +253,9 @@ fun BowFallsView(
                 journalPhotos = viewModel.journalPhotos,
                 photoCount = viewModel.photoCount,
                 totalPhotoCount = viewModel.totalPhotoCount,
-                photoRewardCode = viewModel.photoRewardCode,
+                researcherRank = viewModel.researcherRank,
+                researcherRankMessage = viewModel.researcherRankMessage,
+                hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false

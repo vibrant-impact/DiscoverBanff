@@ -216,6 +216,8 @@ fun BigfootEvidenceCameraView(
                         .background(Color.White, CircleShape)
                         .clickable {
                             scope.launch {
+                                SoundManager.shared.play(GameSound.CAMERA_SHUTTER, 0.7f)
+                                SoundManager.shared.play(GameSound.CAMERA_FLASH, 0.45f)
                                 flashOpacity.snapTo(1f)
                                 delay(250)
                                 hasTakenPhoto = true

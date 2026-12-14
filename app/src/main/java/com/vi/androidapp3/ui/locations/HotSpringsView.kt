@@ -237,7 +237,9 @@ fun HotSpringsView(
                 journalPhotos = viewModel.journalPhotos,
                 photoCount = viewModel.photoCount,
                 totalPhotoCount = viewModel.totalPhotoCount,
-                photoRewardCode = viewModel.photoRewardCode,
+                researcherRank = viewModel.researcherRank,
+                researcherRankMessage = viewModel.researcherRankMessage,
+                hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false }

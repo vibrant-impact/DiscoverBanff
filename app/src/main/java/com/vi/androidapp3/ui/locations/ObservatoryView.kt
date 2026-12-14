@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,7 +42,7 @@ import com.vi.androidapp3.ui.hud.TopHUDView
 import com.vi.androidapp3.viewmodel.GameViewModel
 
 private enum class ObservatoryZoomOverlay {
-    LOCKER_WITH_KEY, LOGBOOK
+    LOCKER_NEEDS_KEY, LOCKER_WITH_KEY, OBSERVATORY_JOURNAL_LEAD,
 }
 
 /**
@@ -75,18 +76,26 @@ fun ObservatoryView(
         )
     }
 
-    val activeHotspots = remember(viewModel.hasInventoryItem(InventoryItem.OBSERVATORY_LOCKER_KEY), viewModel.hasCollectedRustyCrowbar) {
-        rawHotspots.filter {
-            if (it.id == "locker") {
-                viewModel.hasInventoryItem(InventoryItem.OBSERVATORY_LOCKER_KEY) && !viewModel.hasCollectedRustyCrowbar
-            } else true
+    val activeHotspots = remember(viewModel.hasCollectedObservatoryJournalLead, viewModel.hasCollectedRustyCrowbar) {
+        rawHotspots.filter { hotspot ->
+            when (hotspot.id) {
+                "logbook" -> !viewModel.hasCollectedObservatoryJournalLead
+                "locker" -> !viewModel.hasCollectedRustyCrowbar
+                else -> true
+            }
         }
     }
 
     val activeOverlayObjects = remember(viewModel.hasCollectedRustyCrowbar) {
         val list = mutableListOf<SceneOverlayObject>()
         if (viewModel.hasCollectedRustyCrowbar) {
-            list.add(SceneOverlayObject("locker_open", "observatory_lock_gone_overlay", Rect(744f, 1466f, 744f + 204f, 1466f + 238f)))
+            list.add(
+                SceneOverlayObject(
+                    "locker_open",
+                    "observatory_lock_gone_overlay",
+                    Rect(744f, 1466f, 744f + 204f, 1466f + 238f)
+                )
+            )
         }
         list
     }
@@ -101,16 +110,17 @@ fun ObservatoryView(
             onHotspotTapped = { hotspot ->
                 SoundManager.shared.play(GameSound.TAP, 0.4f)
                 when (hotspot.id) {
+                    "logbook" -> {
+                        activeZoomOverlay = ObservatoryZoomOverlay.OBSERVATORY_JOURNAL_LEAD
+                    }
                     "locker" -> {
                         if (viewModel.hasInventoryItem(InventoryItem.OBSERVATORY_LOCKER_KEY)) {
                             activeZoomOverlay = ObservatoryZoomOverlay.LOCKER_WITH_KEY
                         } else {
-                            alertTitle = "Locked Cabinet"
-                            alertMessage = "The cabinet is locked tight. You need a key."
-                            showingAlert = true
+                            activeZoomOverlay = ObservatoryZoomOverlay.LOCKER_NEEDS_KEY
                         }
                     }
-                    "logbook" -> activeZoomOverlay = ObservatoryZoomOverlay.LOGBOOK
+
                     "old_equipment" -> {
                         alertTitle = "Old Observatory Equipment"
                         alertMessage = "The equipment is dusty and dated. Whoever worked here believed logs and measurements mattered — even when no one else was watching."
@@ -141,31 +151,13 @@ fun ObservatoryView(
                 .padding(16.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
-            Icon(Icons.Default.ArrowBack, contentDescription = null)
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
             Spacer(modifier = Modifier.size(8.dp))
             Text("Back Outside")
         }
 
         when (activeZoomOverlay) {
-            ObservatoryZoomOverlay.LOCKER_WITH_KEY -> {
-                HotspotZoomOverlay(
-                    title = "Observatory Locker",
-                    imageName = "zoom_observatory_lock",
-                    description = "The locker clicks open with the key. Inside, nestled in an oily cloth, is a rusty crowbar. It looks heavy enough to pry through thick ice or old boards.",
-                    primaryButtonTitle = "Take Crowbar",
-                    onPrimaryAction = {
-                        SoundManager.shared.play(GameSound.ITEM_COLLECT, 0.85f)
-                        viewModel.useInventoryItem(InventoryItem.OBSERVATORY_LOCKER_KEY)
-                        viewModel.collectInventoryItem(InventoryItem.RUSTY_CROWBAR)
-                        activeZoomOverlay = null
-                        collectedItemOverlay = InventoryItem.RUSTY_CROWBAR
-                    },
-                    onClose = {
-                        SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                        activeZoomOverlay = null }
-                )
-            }
-            ObservatoryZoomOverlay.LOGBOOK -> {
+            ObservatoryZoomOverlay.OBSERVATORY_JOURNAL_LEAD -> {
                 HotspotZoomOverlay(
                     title = "Sanson's Logbook",
                     imageName = "zoom_observatory_logbook",
@@ -173,21 +165,66 @@ fun ObservatoryView(
                     primaryButtonTitle = "Add to Journal",
                     onPrimaryAction = {
                         SoundManager.shared.play(GameSound.ITEM_COLLECT, 0.85f)
-                        viewModel.hasReadObservatoryLogbook = true
-                        viewModel.collectInventoryItem(InventoryItem.OBSERVATORY_JOURNAL_LEAD)
+                        viewModel.saveObservatoryLogbookToJournal()
                         activeZoomOverlay = null
-                        collectedItemOverlay = InventoryItem.OBSERVATORY_STORY_LEAD
+                        collectedItemOverlay = InventoryItem.OBSERVATORY_JOURNAL_LEAD
                     },
                     onClose = {
                         SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                        activeZoomOverlay = null }
+                        activeZoomOverlay = null
+                    }
+                )
+            }
+            ObservatoryZoomOverlay.LOCKER_NEEDS_KEY -> {
+                HotspotZoomOverlay(
+                    title = "Locked Locker",
+                    imageName = "zoom_observatory_lock",
+                    description = "The metal locker is locked tight. Where might I find the key?",
+                    primaryButtonTitle = "Close",
+                    onPrimaryAction = {
+                        SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                        activeZoomOverlay = null
+                    },
+                    onClose = {
+                        SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                        activeZoomOverlay = null
+                    }
+                )
+            }
+            ObservatoryZoomOverlay.LOCKER_WITH_KEY -> {
+                HotspotZoomOverlay(
+                    title = "Observatory Locker",
+                    imageName = "zoom_observatory_lock",
+                    description = "The locker clicks open with the key. Inside, nestled in an oily cloth, is a rusty crowbar. It looks heavy enough to pry through thick ice or old boards.",
+                    primaryButtonTitle = "Take Rusty Crowbar",
+                    onPrimaryAction = {
+                        SoundManager.shared.play(GameSound.ITEM_COLLECT, 0.85f)
+                        viewModel.hasOpenedObservatoryLocker = true
+                        viewModel.useInventoryItem(InventoryItem.OBSERVATORY_LOCKER_KEY)
+                        viewModel.collectInventoryItem(InventoryItem.RUSTY_CROWBAR)
+                        activeZoomOverlay = null
+                        collectedItemOverlay = InventoryItem.RUSTY_CROWBAR
+                    },
+                    onClose = {
+                        SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                        activeZoomOverlay = null
+                    }
                 )
             }
             null -> {}
         }
 
         collectedItemOverlay?.let { item ->
-            ItemCollectedOverlay(item = item, onDismiss = { collectedItemOverlay = null })
+            val isJournalLead = item == InventoryItem.OBSERVATORY_JOURNAL_LEAD
+            ItemCollectedOverlay(
+                item = item,
+                headerText = if (isJournalLead) "Added to Journal" else "Item Collected",
+                buttonTitle = if (isJournalLead) "Close" else "Add to Bag",
+                onDismiss = {
+                    SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                    collectedItemOverlay = null
+                }
+            )
         }
     }
 
@@ -205,7 +242,9 @@ fun ObservatoryView(
                 journalPhotos = viewModel.journalPhotos,
                 photoCount = viewModel.photoCount,
                 totalPhotoCount = viewModel.totalPhotoCount,
-                photoRewardCode = viewModel.photoRewardCode,
+                researcherRank = viewModel.researcherRank,
+                researcherRankMessage = viewModel.researcherRankMessage,
+                hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false }

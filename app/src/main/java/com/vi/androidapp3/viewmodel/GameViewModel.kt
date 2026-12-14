@@ -100,6 +100,8 @@ class GameViewModel : ViewModel() {
     var photoIDs by mutableStateOf(setOf<String>())
         private set
 
+    // MARK: - Curator's Puzzle
+    var hasSolvedCuratorPuzzle by mutableStateOf(false)
     val curatorAnswer = "SASQUATCH"
 
     val discoveredCuratorLetters: String
@@ -143,6 +145,11 @@ class GameViewModel : ViewModel() {
 
     fun collectShovel() {
         collectInventoryItem(InventoryItem.SMALL_SHOVEL)
+    }
+
+    fun saveObservatoryLogbookToJournal() {
+        hasReadObservatoryLogbook = true
+        hasCollectedObservatoryJournalLead = true
     }
 
     private fun updateCollectedFlag(item: InventoryItem) {
@@ -234,18 +241,26 @@ class GameViewModel : ViewModel() {
     val journalPhotos: List<Photo>
         get() = Photo.all.filter { photoIDs.contains(it.id) }
 
-    val photoRewardCode: String
-        get() = when (photoCount) {
-            in 7..9 -> "BANFF20"
-            in 5..6 -> "BANFF10"
-            else -> "LOCKED"
+    val researcherRank: String
+        get() = when {
+            hasSolvedCuratorPuzzle && photoCount == totalPhotoCount -> "Master Lorekeeper"
+            photoCount >= 7 -> "Park Historian"
+            photoCount >= 5 -> "Field Scout"
+            else -> "Curious Visitor"
         }
 
-    val photoRewardMessage: String
-        get() = when (photoCount) {
-            in 7..9 -> "You photographed $photoCount journal photos and unlocked a 20% discount code."
-            in 5..6 -> "You photographed $photoCount journal photos and unlocked a 10% discount code."
-            else -> "You photographed $photoCount journal photos. Photograph at least 5 to unlock a discount code."
+    val researcherRankMessage: String
+        get() = when {
+            hasSolvedCuratorPuzzle && photoCount == totalPhotoCount ->
+                "Every historical clue captured and the Lost Lemon Mine mystery solved."
+            photoCount == totalPhotoCount ->
+                "You photographed all $photoCount journal photos! Speak with the Curator to solve the final puzzle and earn Master Lorekeeper."
+            photoCount >= 7 ->
+                "You photographed $photoCount journal photos and earned Park Historian status."
+            photoCount >= 5 ->
+                "You photographed $photoCount journal photos and earned Field Scout status."
+            else ->
+                "You photographed $photoCount journal photos. Capture at least 5 to earn Field Scout status."
         }
 
     // MARK: - Final Puzzle
@@ -292,6 +307,7 @@ class GameViewModel : ViewModel() {
         hasFoundGoldNuggetInPocket = false
         hasSpokenToCuratorAfterLair = false
         shouldShowMuseumWakeUpAfterLair = false
+        hasSolvedCuratorPuzzle = false
         collectedInventoryItemIDs = emptySet()
         usedInventoryItemIDs = emptySet()
         photoIDs = emptySet()

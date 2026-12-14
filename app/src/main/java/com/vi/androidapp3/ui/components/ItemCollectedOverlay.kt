@@ -33,7 +33,9 @@ import com.vi.androidapp3.data.InventoryItem
 fun ItemCollectedOverlay(
     item: InventoryItem,
     onDismiss: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    buttonTitle: String = "Add to Bag",
+    headerText: String = "Item Collected"
 ) {
     val context = LocalContext.current
     val imageResId = context.resources.getIdentifier(item.imageName, "drawable", context.packageName)
@@ -53,7 +55,7 @@ fun ItemCollectedOverlay(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Item Collected",
+                text = headerText,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
@@ -90,7 +92,7 @@ fun ItemCollectedOverlay(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Add to Bag")
+                Text(buttonTitle)
             }
         }
     }

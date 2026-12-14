@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,10 +18,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Celebration
-import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vi.androidapp3.audio.GameSound
 import com.vi.androidapp3.audio.SoundManager
+import com.vi.androidapp3.data.InventoryItem
 import com.vi.androidapp3.viewmodel.GameViewModel
 
 /** Progression stages for the curator endgame encounter. */
@@ -59,7 +59,7 @@ private enum class CuratorEndingPhase { PUZZLE, REWARDS }
 /**
  * Endgame narrative screen at the curator's desk.
  * Checks for complete photo journal collection, hosts the final anagram puzzle,
- * and presents completion rewards.
+ * and presents the epilogue postcard and downloadable Lorekeeper certificate.
  */
 @Composable
 fun CuratorEndingView(
@@ -69,7 +69,11 @@ fun CuratorEndingView(
 ) {
     val context = LocalContext.current
     var endingPhase by remember { mutableStateOf(CuratorEndingPhase.PUZZLE) }
+    var showPostcardOverlay by remember { mutableStateOf(false) }
+    var showCertificateOverlay by remember { mutableStateOf(false) }
+
     val foundAllPhotos = viewModel.photoCount == viewModel.totalPhotoCount
+    val hasFoundNugget = viewModel.hasCollectedInventoryItem(InventoryItem.LOST_LEMON_GOLD_NUGGET)
 
     val curatorDeskResId = remember {
         context.resources.getIdentifier("ending_curator_at_desk", "drawable", context.packageName)
@@ -123,9 +127,14 @@ fun CuratorEndingView(
                         LetterScrapPuzzleView(
                             letters = viewModel.discoveredCuratorLetters,
                             solution = "SASQUATCH",
-                            onSolved = { SoundManager.shared.play(GameSound.CURATOR_SUCCESS, 0.85f)
-                                endingPhase = CuratorEndingPhase.REWARDS },
-                            onWrongAnswer = {SoundManager.shared.play(GameSound.CURATOR_WRONG, 0.85f)}
+                            onSolved = {
+                                SoundManager.shared.play(GameSound.CURATOR_SUCCESS, 0.85f)
+                                viewModel.hasSolvedCuratorPuzzle = true
+                                endingPhase = CuratorEndingPhase.REWARDS
+                            },
+                            onWrongAnswer = {
+                                SoundManager.shared.play(GameSound.CURATOR_WRONG, 0.85f)
+                            }
                         )
 
                         OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
@@ -133,7 +142,13 @@ fun CuratorEndingView(
                         }
                     }
                     CuratorEndingPhase.REWARDS -> {
-                        CuratorRewardWrapUpView(viewModel = viewModel, onDismiss = onDismiss)
+                        CuratorRewardWrapUpView(
+                            viewModel = viewModel,
+                            hasFoundNugget = hasFoundNugget,
+                            onOpenPostcard = { showPostcardOverlay = true },
+                            onOpenCertificate = { showCertificateOverlay = true },
+                            onDismiss = onDismiss
+                        )
                     }
                 }
             } else {
@@ -162,13 +177,37 @@ fun CuratorEndingView(
                 }
             }
         }
+
+        if (showPostcardOverlay) {
+            BigfootPostcardOverlay(
+                onDismiss = {
+                    SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                    showPostcardOverlay = false
+                }
+            )
+        }
+
+        if (showCertificateOverlay) {
+            ResearcherCertificateOverlay(
+                photoCount = viewModel.photoCount,
+                totalPhotoCount = viewModel.totalPhotoCount,
+                hasGoldNugget = hasFoundNugget,
+                onDismiss = {
+                    SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                    showCertificateOverlay = false
+                }
+            )
+        }
     }
 }
 
-/** Displays completion summary, reward codes, and game restart dialog. */
+/** Displays story epilogue, postcard/certificate actions, run summary, and restart dialog. */
 @Composable
 fun CuratorRewardWrapUpView(
     viewModel: GameViewModel,
+    hasFoundNugget: Boolean,
+    onOpenPostcard: () -> Unit,
+    onOpenCertificate: () -> Unit,
     onDismiss: () -> Unit
 ) {
     var showExitDialog by remember { mutableStateOf(false) }
@@ -202,17 +241,43 @@ fun CuratorRewardWrapUpView(
             ) {
                 Icon(Icons.Default.Star, contentDescription = null, tint = Color.Yellow)
                 Spacer(modifier = Modifier.width(6.dp))
-                Text("Grand Prize Draw Entry Unlocked", fontWeight = FontWeight.Bold, color = Color.Yellow)
+                Text(
+                    text = "Rank Earned: ${viewModel.researcherRank}",
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Yellow
+                )
             }
         }
 
-        Button(onClick = {}, modifier = Modifier.fillMaxWidth()) {
-            Icon(Icons.Default.Send, contentDescription = null)
+        Button(
+            onClick = {
+                SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                onOpenPostcard()
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Icon(Icons.Default.Mail, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
-            Text("Enter $5000 Grand Prize Draw")
+            Text("Read Neighbors' Postcard")
         }
 
-        // Summary of unlocked achievements and codes
+        Button(
+            onClick = {
+                SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                onOpenCertificate()
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0xFFFFD54F),
+                contentColor = Color(0xFF061833)
+            )
+        ) {
+            Icon(Icons.Default.WorkspacePremium, contentDescription = null)
+            Spacer(modifier = Modifier.width(8.dp))
+            Text("Claim Lorekeeper Certificate", fontWeight = FontWeight.Bold)
+        }
+
+        // Summary of unlocked achievements and rank
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -222,12 +287,27 @@ fun CuratorRewardWrapUpView(
         ) {
             Text("CONGRATULATIONS", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.Yellow)
 
-            RewardRow(Icons.Default.CameraAlt, "Photo Journal Complete", "${viewModel.photoCount}/${viewModel.totalPhotoCount} historical photos captured")
-            RewardRow(Icons.Default.Star, "Grand Prize Entry", "Curator puzzle solved")
-            RewardRow(Icons.Default.Celebration, "Story of the Century", "You answered who guards the Lost Lemon Mine")
-            RewardRow(Icons.Default.ConfirmationNumber, "Reward Code", viewModel.photoRewardCode)
-            if (viewModel.hasFoundGoldNuggetInPocket) {
-                RewardRow(Icons.Default.Star, "Unexpected Gift", "A Lost Lemon gold nugget souvenir")
+            RewardRow(
+                Icons.Default.CameraAlt,
+                "Photo Journal Complete",
+                "${viewModel.photoCount}/${viewModel.totalPhotoCount} historical photos captured"
+            )
+            RewardRow(
+                Icons.Default.WorkspacePremium,
+                "Researcher Rank",
+                viewModel.researcherRank
+            )
+            RewardRow(
+                Icons.Default.Celebration,
+                "Story of the Century",
+                "You answered who guards the Lost Lemon Mine"
+            )
+            if (hasFoundNugget) {
+                RewardRow(
+                    Icons.Default.Star,
+                    "Unexpected Gift",
+                    "A Lost Lemon gold nugget souvenir"
+                )
             }
         }
 

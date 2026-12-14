@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -24,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -83,8 +86,11 @@ fun MuseumExteriorView(
     var activeZoomOverlay by remember { mutableStateOf<MuseumExteriorZoomOverlay?>(null) }
     var collectedItemOverlay by remember { mutableStateOf<InventoryItem?>(null) }
 
+    val hasWakeUpSequence = remember { viewModel.shouldShowMuseumWakeUpAfterLair }
+    val wakeUpBlur = remember { Animatable(if (hasWakeUpSequence) 18f else 0f) }
+    val wakeUpBlackOpacity = remember { Animatable(if (hasWakeUpSequence) 1f else 0f) }
     val wakeTextOpacity = remember { Animatable(0f) }
-    var isShowingWakeUpText by remember { mutableStateOf(false) }
+    var isShowingWakeUpOverlay by remember { mutableStateOf(hasWakeUpSequence) }
     var isShowingHeadHurtsAlert by remember { mutableStateOf(false) }
     var isShowingPocketGoldOverlay by remember { mutableStateOf(false) }
 
@@ -116,33 +122,35 @@ fun MuseumExteriorView(
         list
     }
 
-    // Handles post-lair return fade-in text and pocket gold discovery triggers
-    LaunchedEffect(Unit) {
-        SoundManager.shared.stopAllAmbience()
-        SoundManager.shared.playAmbience(AmbientSound.SNOWY_EXTERIOR, 1.0f)
-
-        if (viewModel.shouldShowMuseumWakeUpAfterLair) {
-            viewModel.shouldShowMuseumWakeUpAfterLair = false
-            isShowingWakeUpText = true
-            wakeTextOpacity.snapTo(0f)
-
-            delay(300)
-            wakeTextOpacity.animateTo(1f, tween(800))
-            delay(2000)
-            wakeTextOpacity.animateTo(0f, tween(800))
-            isShowingWakeUpText = false
-
-            if (!viewModel.hasFoundGoldNuggetInPocket) {
-                delay(300)
-                isShowingHeadHurtsAlert = true
-            }
-        }
-    }
-
-    // Manage snowy exterior ambient sound lifecycle
+    // Manage snowy exterior ambient audio and optional post-lair wake-up sequence
     LaunchedEffect(Unit) {
         SoundManager.shared.stopAllAmbience()
         SoundManager.shared.playAmbience(AmbientSound.SNOWY_EXTERIOR, 0.85f)
+
+        if (viewModel.shouldShowMuseumWakeUpAfterLair) {
+            viewModel.shouldShowMuseumWakeUpAfterLair = false
+            isShowingWakeUpOverlay = true
+            wakeUpBlur.snapTo(18f)
+            wakeUpBlackOpacity.snapTo(1f)
+            wakeTextOpacity.snapTo(0f)
+
+            delay(350)
+            wakeTextOpacity.animateTo(1f, tween(900))
+            delay(450)
+            wakeUpBlackOpacity.animateTo(0.35f, tween(2000))
+            wakeUpBlur.animateTo(8f, tween(2000))
+            delay(400)
+            wakeUpBlackOpacity.animateTo(0f, tween(1600))
+            wakeUpBlur.animateTo(0f, tween(1600))
+            wakeTextOpacity.animateTo(0f, tween(1400))
+            delay(200)
+            isShowingWakeUpOverlay = false
+
+            if (!viewModel.hasFoundGoldNuggetInPocket) {
+                delay(250)
+                isShowingHeadHurtsAlert = true
+            }
+        }
     }
 
     DisposableEffect(Unit) {
@@ -152,60 +160,66 @@ fun MuseumExteriorView(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        ImageSceneView(
-            imageName = "museum_exterior_base",
-            canvasSize = canvasSize,
-            hotspots = activeHotspots,
-            overlayObjects = activeOverlayObjects,
-            showDebugHotspots = false,
-            onHotspotTapped = { hotspot ->
-                SoundManager.shared.play(GameSound.TAP, 0.4f)
-                when (hotspot.id) {
-                    "mailbox" -> activeZoomOverlay = if (viewModel.hasOpenedMailbox) MuseumExteriorZoomOverlay.MAILBOX_OPEN else MuseumExteriorZoomOverlay.MAILBOX_CLOSED
-                    "shovel" -> activeZoomOverlay = MuseumExteriorZoomOverlay.SHOVEL
-                    "footprint" -> activePhoto = Photo.museumExterior
-                    "sign" -> activeZoomOverlay = MuseumExteriorZoomOverlay.SIGN
-                    "door" -> {
-                        if (viewModel.isMuseumDoorUnlocked) {
-                            SoundManager.shared.play(GameSound.DOOR_UNLOCK, 0.7f)
-                            viewModel.currentLocation = LocationId.MUSEUM_INTERIOR
-                        } else {
-                            activeZoomOverlay = MuseumExteriorZoomOverlay.DOOR
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .blur(wakeUpBlur.value.dp)
+        ) {
+            ImageSceneView(
+                imageName = "museum_exterior_base",
+                canvasSize = canvasSize,
+                hotspots = activeHotspots,
+                overlayObjects = activeOverlayObjects,
+                showDebugHotspots = false,
+                onHotspotTapped = { hotspot ->
+                    SoundManager.shared.play(GameSound.TAP, 0.4f)
+                    when (hotspot.id) {
+                        "mailbox" -> activeZoomOverlay = if (viewModel.hasOpenedMailbox) MuseumExteriorZoomOverlay.MAILBOX_OPEN else MuseumExteriorZoomOverlay.MAILBOX_CLOSED
+                        "shovel" -> activeZoomOverlay = MuseumExteriorZoomOverlay.SHOVEL
+                        "footprint" -> activePhoto = Photo.museumExterior
+                        "sign" -> activeZoomOverlay = MuseumExteriorZoomOverlay.SIGN
+                        "door" -> {
+                            if (viewModel.isMuseumDoorUnlocked) {
+                                SoundManager.shared.play(GameSound.DOOR_UNLOCK, 0.7f)
+                                viewModel.currentLocation = LocationId.MUSEUM_INTERIOR
+                            } else {
+                                activeZoomOverlay = MuseumExteriorZoomOverlay.DOOR
+                            }
+                        }
+                        "sled" -> {
+                            simpleAlertTitle = "Old Sled"
+                            simpleAlertMessage = "An old wooden sled rests in the snow, worn smooth from years of winter use."
+                            showingSimpleAlert = true
+                        }
+                        "rabbit" -> {
+                            simpleAlertTitle = "Snowshoe Hare"
+                            simpleAlertMessage = "A snowshoe hare watches you from the edge of the museum grounds, perfectly still against the winter quiet."
+                            showingSimpleAlert = true
+                        }
+                        "birdhouse" -> {
+                            simpleAlertTitle = "Birdhouse"
+                            simpleAlertMessage = "A tiny birdhouse hangs above the snow, its entrance rimmed with frost."
+                            showingSimpleAlert = true
                         }
                     }
-                    "sled" -> {
-                        simpleAlertTitle = "Old Sled"
-                        simpleAlertMessage = "An old wooden sled rests in the snow, worn smooth from years of winter use."
-                        showingSimpleAlert = true
-                    }
-                    "rabbit" -> {
-                        simpleAlertTitle = "Snowshoe Hare"
-                        simpleAlertMessage = "A snowshoe hare watches you from the edge of the museum grounds, perfectly still against the winter quiet."
-                        showingSimpleAlert = true
-                    }
-                    "birdhouse" -> {
-                        simpleAlertTitle = "Birdhouse"
-                        simpleAlertMessage = "A tiny birdhouse hangs above the snow, its entrance rimmed with frost."
-                        showingSimpleAlert = true
-                    }
                 }
-            }
-        )
+            )
 
-        SnowfallOverlay()
+            SnowfallOverlay()
 
-        TopHUDView(
-            locationTitle = "Discover Banff",
-            locationSubtitle = "Legends and Lore",
-            onBagTapped = {
-                SoundManager.shared.play(GameSound.CLICK, 0.5f)
-                showingInventory = true
-            },
-            onJournalTapped = {
-                SoundManager.shared.play(GameSound.CLICK, 0.5f)
-                showingJournal = true
-            }
-        )
+            TopHUDView(
+                locationTitle = "Discover Banff",
+                locationSubtitle = "Legends and Lore",
+                onBagTapped = {
+                    SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                    showingInventory = true
+                },
+                onJournalTapped = {
+                    SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                    showingJournal = true
+                }
+            )
+        }
 
         when (activeZoomOverlay) {
             MuseumExteriorZoomOverlay.MAILBOX_CLOSED -> {
@@ -299,16 +313,17 @@ fun MuseumExteriorView(
             ItemCollectedOverlay(item = item, onDismiss = { collectedItemOverlay = null })
         }
 
-        if (isShowingWakeUpText) {
+        if (isShowingWakeUpOverlay) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .alpha(wakeTextOpacity.value),
+                    .alpha(wakeUpBlackOpacity.value)
+                    .background(Color.Black),
                 contentAlignment = Alignment.Center
             ) {
                 Column(
                     modifier = Modifier
-                        .background(Color.Black.copy(alpha = 0.75f), androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                        .alpha(wakeTextOpacity.value)
                         .padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -326,7 +341,6 @@ fun MuseumExteriorView(
                     SoundManager.shared.play(GameSound.ITEM_COLLECT, 0.85f)
                     viewModel.collectInventoryItem(InventoryItem.LOST_LEMON_GOLD_NUGGET)
                     isShowingPocketGoldOverlay = false
-                    collectedItemOverlay = InventoryItem.LOST_LEMON_GOLD_NUGGET
                 }
             )
         }
@@ -371,7 +385,9 @@ fun MuseumExteriorView(
                 journalPhotos = viewModel.journalPhotos,
                 photoCount = viewModel.photoCount,
                 totalPhotoCount = viewModel.totalPhotoCount,
-                photoRewardCode = viewModel.photoRewardCode,
+                researcherRank = viewModel.researcherRank,
+                researcherRankMessage = viewModel.researcherRankMessage,
+                hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false
@@ -384,12 +400,14 @@ fun MuseumExteriorView(
         FakeCameraView(
             photo = photo,
             alreadyCaptured = viewModel.hasPhoto(photo),
-            onCapture = { captured -> viewModel.capturePhoto(captured)
+            onCapture = { captured ->
+                viewModel.capturePhoto(captured)
                 SoundManager.shared.play(GameSound.CAMERA_FLASH, 0.45f)
             },
             onDismiss = {
                 SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                activePhoto = null }
+                activePhoto = null
+            }
         )
     }
 
@@ -408,7 +426,7 @@ fun MuseumExteriorView(
             title = { Text("Your head aches.") },
             text = { Text("Cold stone. Falling ice. A shadow in the dark.\n\nWas it a dream?\n\nYou swear you saw Bigfoot… and the Lost Lemon Mine.") },
             confirmButton = {
-                TextButton(
+                Button(
                     onClick = {
                         isShowingHeadHurtsAlert = false
                         SoundManager.shared.play(GameSound.CLICK, 0.5f)
@@ -416,8 +434,11 @@ fun MuseumExteriorView(
                             delay(250)
                             isShowingPocketGoldOverlay = true
                         }
-                    }
-                ) { Text("Check Pocket") }
+                    },
+                    shape = RoundedCornerShape(10.dp)
+                ) {
+                    Text("Check Pocket", fontWeight = FontWeight.Bold)
+                }
             }
         )
     }
