@@ -52,7 +52,7 @@ app/src/main/java/com/vi/androidapp3/
 
 1. Clone the repository:
 ```text
-git clone [https://github.com/vibrant-impact/AndroidApp3.git](https://github.com/vibrant-impact/AndroidApp3.git)
+git clone [https://github.com/vibrant-impact/DiscoverBanff.git](https://github.com/vibrant-impact/DiscoverBanff.git)
 ```
 2. Open the project in Android Studio Ladybug (or newer).
 3. Allow Gradle to sync dependencies.
