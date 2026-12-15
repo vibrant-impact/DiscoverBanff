@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Ignore signed release bundles and APKs
+*.aab
+*.apk
+app/release/

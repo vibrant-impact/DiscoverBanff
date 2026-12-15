@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AndroidApp3"
+rootProject.name = "DiscoverBanff"
 include(":app")

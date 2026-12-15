@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vi.androidapp3"
+    namespace = "com.vibrantimpact.discoverbanff"
     compileSdk {
         version = release(37) {
             minorApiLevel = 1
@@ -12,7 +12,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.vi.androidapp3"
+        applicationId = "com.vibrantimpact.discoverbanff"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
