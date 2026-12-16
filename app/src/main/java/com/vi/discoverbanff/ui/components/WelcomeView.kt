@@ -235,6 +235,7 @@ fun WelcomeView(
                         .fillMaxWidth()
                         .height(46.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null)

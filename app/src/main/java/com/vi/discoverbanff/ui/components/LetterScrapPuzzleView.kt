@@ -6,12 +6,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -36,7 +35,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import java.util.UUID
 
@@ -49,7 +50,7 @@ data class PuzzleLetterTile(
 
 /**
  * Anagram word puzzle interface at the curator's desk.
- * Players drag or tap collected letter scraps into slots to spell the final solution.
+ * Players tap collected letter scraps into responsive slots to spell the final solution.
  */
 @Composable
 fun LetterScrapPuzzleView(
@@ -106,31 +107,45 @@ fun LetterScrapPuzzleView(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Available Scraps Pool Area
+        // Available Scraps Pool Area (always stays on 1 single line, scaling down on narrow screens)
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(Color.White.copy(alpha = 0.07f), RoundedCornerShape(18.dp))
                 .padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Letter Scraps", fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp)
+            Text(
+                text = "Letter Scraps",
+                fontWeight = FontWeight.Bold,
+                color = Color.White.copy(alpha = 0.72f),
+                fontSize = 13.sp
+            )
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                availableTiles.forEach { tile ->
-                    LetterScrapTileView(
-                        tile = tile,
-                        size = 38,
-                        isSelected = selectedTileId == tile.id,
-                        onClick = {
-                            message = null
-                            selectedTileId = if (selectedTileId == tile.id) null else tile.id
-                        }
-                    )
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val maxRowCount = maxOf(solution.length, availableTiles.size, 1)
+                val gap = 4.dp
+                val computedSize: Dp = min(
+                    38.dp,
+                    (maxWidth - gap * (maxRowCount - 1)) / maxRowCount
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(gap, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    availableTiles.forEach { tile ->
+                        LetterScrapTileView(
+                            tile = tile,
+                            isSelected = selectedTileId == tile.id,
+                            onClick = {
+                                message = null
+                                selectedTileId = if (selectedTileId == tile.id) null else tile.id
+                            },
+                            modifier = Modifier.size(computedSize)
+                        )
+                    }
                 }
             }
         }
@@ -138,21 +153,20 @@ fun LetterScrapPuzzleView(
         Text("Arrange the letter scraps.", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
         Text("Tap a scrap, then tap a space.", fontSize = 13.sp, color = Color.White.copy(alpha = 0.7f))
 
-        // Target Anagram Answer Slots
+        // Target Anagram Answer Slots (always 1 single row, scaling proportionally to fit)
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             answerSlots.indices.forEach { index ->
                 val tile = answerSlots[index]
                 Box(
                     modifier = Modifier
-                        .size(38.dp)
-                        .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(8.dp))
-                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                        .weight(1f)
+                        .aspectRatio(1f)
+                        .background(Color.White.copy(alpha = 0.10f), RoundedCornerShape(6.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(6.dp))
                         .clickable {
                             message = null
                             val selId = selectedTileId
@@ -178,13 +192,13 @@ fun LetterScrapPuzzleView(
                     if (tile != null) {
                         LetterScrapTileView(
                             tile = tile,
-                            size = 38,
                             isSelected = selectedTileId == tile.id,
                             onClick = {
                                 answerSlots[index] = null
                                 availableTiles.add(tile)
                                 selectedTileId = null
-                            }
+                            },
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }
@@ -215,7 +229,13 @@ fun LetterScrapPuzzleView(
         }
 
         message?.let {
-            Text(it, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.Bold, fontSize = 14.sp, textAlign = TextAlign.Center)
+            Text(
+                text = it,
+                color = Color.White.copy(alpha = 0.9f),
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                textAlign = TextAlign.Center
+            )
         }
     }
 }
@@ -224,22 +244,21 @@ fun LetterScrapPuzzleView(
 @Composable
 fun LetterScrapTileView(
     tile: PuzzleLetterTile,
-    size: Int,
     isSelected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     val resId = context.resources.getIdentifier(tile.imageName, "drawable", context.packageName)
 
     Box(
-        modifier = Modifier
-            .size(size.dp)
+        modifier = modifier
             .scale(if (isSelected) 1.12f else 1.0f)
-            .shadow(if (isSelected) 8.dp else 4.dp, RoundedCornerShape(8.dp))
+            .shadow(if (isSelected) 8.dp else 4.dp, RoundedCornerShape(6.dp))
             .border(
                 width = 2.dp,
                 color = if (isSelected) Color.Yellow else Color.Transparent,
-                shape = RoundedCornerShape(8.dp)
+                shape = RoundedCornerShape(6.dp)
             )
             .clickable(onClick = onClick)
     ) {
