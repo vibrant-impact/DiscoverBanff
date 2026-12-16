@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +45,7 @@ import com.vibrantimpact.discoverbanff.ui.components.ImageSceneView
 import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class BigfootLairOverlay {
     CAVE_EXIT, BIGFOOT_FAMILY, LOST_LEMON_MINE
@@ -71,27 +74,32 @@ fun BigfootLairView(
     val wakeUpTextOpacity = remember { Animatable(0f) }
     var isShowingWakeUpSequence by remember { mutableStateOf(true) }
 
+    var alertTitle by remember { mutableStateOf("") }
+    var alertMessage by remember { mutableStateOf("") }
+    var showingAlert by remember { mutableStateOf(false) }
+
     val hotspots = remember {
         listOf(
             SceneHotspot("cave_exit", "Cave Entrance Above", Rect(338f, 222f, 338f + 759f, 222f + 661f)),
             SceneHotspot("bigfoot_family", "Bigfoot Family", Rect(145f, 1725f, 145f + 662f, 1725f + 721f)),
             SceneHotspot("lost_lemon_mine", "Lost Lemon Mine", Rect(13f, 981f, 13f + 515f, 981f + 665f)),
-            SceneHotspot("bigfoot", "Bigfoot", Rect(787f, 1292f, 787f + 374f, 1292f + 666f))
+            SceneHotspot("bigfoot", "Bigfoot", Rect(787f, 1292f, 787f + 374f, 1292f + 666f)),
+            SceneHotspot("cave_pool", "Cave Pool", Rect(341f, 1545f, 341f + 453f, 1545f + 164f))
         )
     }
 
     // Execute wake-up fade animation on screen entry
     LaunchedEffect(Unit) {
-        delay(350)
+        delay(350.milliseconds)
         wakeUpTextOpacity.animateTo(1f, tween(900))
-        delay(350)
+        delay(350.milliseconds)
         wakeUpBlackOpacity.animateTo(0.35f, tween(2200))
         wakeUpBlur.animateTo(8f, tween(2200))
-        delay(100)
+        delay(100.milliseconds)
         wakeUpBlackOpacity.animateTo(0f, tween(1800))
         wakeUpBlur.animateTo(0f, tween(1800))
-        wakeUpTextOpacity.animateTo(0f, tween(1800))
-        delay(200)
+        wakeUpTextOpacity.animateTo(0f, tween(1500))
+        delay(200.milliseconds)
         isShowingWakeUpSequence = false
     }
 
@@ -99,7 +107,7 @@ fun BigfootLairView(
     fun checkForLairCompletion() {
         if (viewModel.hasCompletedRequiredLairInteractions) {
             scope.launch {
-                delay(800)
+                delay(800.milliseconds)
                 showingFinalBlackout = true
             }
         }
@@ -108,7 +116,7 @@ fun BigfootLairView(
     // Manage cave drip ambient audio lifecycle
     LaunchedEffect(Unit) {
         SoundManager.shared.stopAllAmbience()
-        SoundManager.shared.playAmbience(AmbientSound.CAVE_DRIP, 0.85f)
+        SoundManager.shared.playAmbience(AmbientSound.CAVE_DRIP, 1.0f)
     }
 
     DisposableEffect(Unit) {
@@ -139,6 +147,11 @@ fun BigfootLairView(
                         "bigfoot_family" -> {
                             viewModel.hasMetBigfootFamily = true
                             activeOverlay = BigfootLairOverlay.BIGFOOT_FAMILY
+                        }
+                        "cave_pool" -> {
+                            alertTitle = "Steaming Cave Pool"
+                            alertMessage = "Soft steam curls off the stone-lined pool in the middle of the cave. Honestly, after a cold tumble down a mountain, a warm soak sounds tempting—until you remember you aren't exactly a guest here."
+                            showingAlert = true
                         }
                         "lost_lemon_mine" -> {
                             viewModel.hasInspectedLostLemonMine = true
@@ -245,6 +258,19 @@ fun BigfootLairView(
                 }
             }
         }
+    }
+
+    if (showingAlert) {
+        AlertDialog(
+            onDismissRequest = { showingAlert = false },
+            title = { Text(alertTitle) },
+            text = { Text(alertMessage) },
+            confirmButton = {
+                TextButton(onClick = { showingAlert = false }) {
+                    Text("OK")
+                }
+            }
+        )
     }
 
     if (showingBigfootCamera) {

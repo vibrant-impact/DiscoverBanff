@@ -10,9 +10,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vibrantimpact.discoverbanff.audio.GameSound
 import com.vibrantimpact.discoverbanff.audio.SoundManager
+import com.vibrantimpact.discoverbanff.data.GameSaveManager
 import com.vibrantimpact.discoverbanff.data.InventoryItem
 import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 
@@ -214,6 +215,7 @@ fun CuratorRewardWrapUpView(
     onOpenCertificate: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val context = LocalContext.current
     var showExitDialog by remember { mutableStateOf(false) }
 
     Column(
@@ -325,7 +327,7 @@ fun CuratorRewardWrapUpView(
         }
     }
 
-    // Confirmation dialog before clearing game state
+    // Confirmation dialog before clearing game state and saved preferences
     if (showExitDialog) {
         AlertDialog(
             onDismissRequest = { showExitDialog = false },
@@ -335,6 +337,7 @@ fun CuratorRewardWrapUpView(
                 TextButton(
                     onClick = {
                         showExitDialog = false
+                        GameSaveManager.clearSavedGame(context)
                         viewModel.resetForNewGame()
                         onDismiss()
                     }

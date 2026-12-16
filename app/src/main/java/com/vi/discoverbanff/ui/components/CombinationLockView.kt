@@ -2,17 +2,13 @@ package com.vibrantimpact.discoverbanff.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -71,7 +67,7 @@ fun LockDial(
 }
 
 /**
- * Modal bottom sheet presenting an old four-digit tumbler lock for the museum door.
+ * Content view presenting an old four-digit tumbler lock for the museum door.
  */
 @Composable
 fun CombinationLockView(
@@ -87,21 +83,12 @@ fun CombinationLockView(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(Color(0xFF1E2126), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
             .navigationBarsPadding()
             .imePadding()
-            .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 36.dp),
+            .padding(start = 24.dp, end = 24.dp, top = 8.dp, bottom = 60.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Drag handle indicator
-        Box(
-            modifier = Modifier
-                .width(44.dp)
-                .height(5.dp)
-                .background(Color.Gray.copy(alpha = 0.4f), CircleShape)
-        )
-
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "Museum Door Lock",
@@ -120,7 +107,7 @@ fun CombinationLockView(
         // 4-digit mechanical dial row
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(vertical = 4.dp)
+            modifier = Modifier.padding(vertical = 2.dp)
         ) {
             for (i in 0 until 4) {
                 LockDial(

@@ -50,6 +50,7 @@ import com.vibrantimpact.discoverbanff.ui.hud.TopHUDView
 import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class TunnelMountainZoomOverlay {
     CAVE_ENTRANCE_NEEDS_AXE, CAVE_ENTRANCE_WITH_AXE
@@ -106,7 +107,6 @@ fun TunnelMountainView(
 
     DisposableEffect(Unit) {
         onDispose {
-            SoundManager.shared.play(GameSound.LOCATION_TRAVEL, 0.45f)
             SoundManager.shared.stopAmbience(AmbientSound.SNOWY_EXTERIOR)
         }
     }
@@ -217,7 +217,7 @@ fun TunnelMountainView(
                         activeZoomOverlay = null
 
                         scope.launch {
-                            delay(200)
+                            delay(200.milliseconds)
                             showingIcicleFallSequence = true
                         }
                     },
@@ -257,7 +257,10 @@ fun TunnelMountainView(
                 hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                    showingJournal = false }
+                    showingJournal = false },
+                onResetGame = {
+                    viewModel.resetForNewGame()
+                }
             )
         }
     }

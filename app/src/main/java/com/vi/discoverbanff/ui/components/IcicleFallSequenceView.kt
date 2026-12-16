@@ -34,6 +34,7 @@ import com.vibrantimpact.discoverbanff.audio.GameSound
 import com.vibrantimpact.discoverbanff.audio.SoundManager
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Animated hazard sequence in the cave where a giant icicle splits and falls,
@@ -78,11 +79,11 @@ fun IcicleFallSequenceView(
 
         // Timed choreography for the falling hazard sequence
         LaunchedEffect(Unit) {
-            delay(1150)
+            delay(1150.milliseconds)
             icicleOpacity.animateTo(1f, tween(250))
             SoundManager.shared.play(GameSound.CHOP_WOOD, 0.9f)
 
-            delay(350)
+            delay(350.milliseconds)
             icicleY.animateTo(screenHeight * 0.5f, tween(550))
             icicleX.snapTo(-18f)
             icicleRotation.snapTo(18f)
@@ -99,20 +100,20 @@ fun IcicleFallSequenceView(
             shakes.forEach { (x, y) ->
                 sceneShakeX.snapTo(x)
                 sceneShakeY.snapTo(y)
-                delay(55)
+                delay(55.milliseconds)
             }
             sceneScale.animateTo(1f, tween(250))
             impactFlashOpacity.animateTo(0f, tween(380))
             SoundManager.shared.play(GameSound.ICICLE_CRASH, 1.0f)
 
-            delay(100)
+            delay(100.milliseconds)
             blackoutOpacity.animateTo(1f, tween(750))
-            SoundManager.shared.play(GameSound.BLACKOUT_RUMBLE, 1.0f)
+            SoundManager.shared.play(GameSound.BLACKOUT_RUMBLE, 1.5f)
 
-            delay(400)
+            delay(400.milliseconds)
             textOpacity.animateTo(1f, tween(700))
 
-            delay(4000)
+            delay(4000.milliseconds)
             onFinished()
         }
 

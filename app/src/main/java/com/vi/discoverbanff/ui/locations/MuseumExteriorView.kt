@@ -57,6 +57,7 @@ import com.vibrantimpact.discoverbanff.ui.hud.TopHUDView
 import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
 
 private enum class MuseumExteriorZoomOverlay {
     MAILBOX_CLOSED, MAILBOX_OPEN, SHOVEL, SIGN, DOOR
@@ -105,7 +106,8 @@ fun MuseumExteriorView(
             SceneHotspot("door", "Museum Door", Rect(719f, 1674f, 719f + 149f, 1674f + 206f)),
             SceneHotspot("sled", "Sled", Rect(854f, 1797f, 854f + 189f, 1797f + 291f)),
             SceneHotspot("rabbit", "Rabbit", Rect(68f, 1713f, 68f + 116f, 1713f + 124f)),
-            SceneHotspot("birdhouse", "Birdhouse", Rect(1136f, 701f, 1136f + 151f, 701f + 184f))
+            SceneHotspot("birdhouse", "Birdhouse", Rect(1136f, 701f, 1136f + 151f, 701f + 184f)),
+            SceneHotspot("owl","Owl", Rect(7f, 1133f, 7f + 175f, 1133f + 246f))
         )
     }
 
@@ -136,20 +138,20 @@ fun MuseumExteriorView(
             wakeUpBlackOpacity.snapTo(1f)
             wakeTextOpacity.snapTo(0f)
 
-            delay(350)
+            delay(350.milliseconds)
             wakeTextOpacity.animateTo(1f, tween(900))
-            delay(450)
+            delay(450.milliseconds)
             wakeUpBlackOpacity.animateTo(0.35f, tween(2000))
             wakeUpBlur.animateTo(8f, tween(2000))
-            delay(400)
+            delay(400.milliseconds)
             wakeUpBlackOpacity.animateTo(0f, tween(1600))
             wakeUpBlur.animateTo(0f, tween(1600))
-            wakeTextOpacity.animateTo(0f, tween(1400))
-            delay(200)
+            wakeTextOpacity.animateTo(0f, tween(1000))
+            delay(200.milliseconds)
             isShowingWakeUpOverlay = false
 
             if (!viewModel.hasFoundGoldNuggetInPocket) {
-                delay(250)
+                delay(100.milliseconds)
                 isShowingHeadHurtsAlert = true
             }
         }
@@ -191,6 +193,11 @@ fun MuseumExteriorView(
                         "sled" -> {
                             simpleAlertTitle = "Old Sled"
                             simpleAlertMessage = "An old wooden sled rests in the snow, worn smooth from years of winter use."
+                            showingSimpleAlert = true
+                        }
+                        "owl" -> {
+                            simpleAlertTitle = "Owl"
+                            simpleAlertMessage = "Do you ever get the feeling that you are being watched?!"
                             showingSimpleAlert = true
                         }
                         "rabbit" -> {
@@ -357,7 +364,7 @@ fun MuseumExteriorView(
                     viewModel.isMuseumDoorUnlocked = true
                     showingDoorLock = false
                     scope.launch {
-                        delay(350)
+                        delay(350.milliseconds)
                         viewModel.currentLocation = LocationId.MUSEUM_INTERIOR
                     }
                 },
@@ -393,6 +400,9 @@ fun MuseumExteriorView(
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false
+                },
+                onResetGame = {
+                    viewModel.resetForNewGame()
                 }
             )
         }
@@ -433,7 +443,7 @@ fun MuseumExteriorView(
                         isShowingHeadHurtsAlert = false
                         SoundManager.shared.play(GameSound.CLICK, 0.5f)
                         scope.launch {
-                            delay(250)
+                            delay(150.milliseconds)
                             isShowingPocketGoldOverlay = true
                         }
                     },

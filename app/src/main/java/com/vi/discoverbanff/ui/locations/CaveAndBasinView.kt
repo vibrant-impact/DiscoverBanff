@@ -101,7 +101,7 @@ fun CaveAndBasinView(
     // Manage cave drip ambient sound lifecycle
     LaunchedEffect(Unit) {
         SoundManager.shared.stopAllAmbience()
-        SoundManager.shared.playAmbience(AmbientSound.CAVE_DRIP, 0.85f)
+        SoundManager.shared.playAmbience(AmbientSound.CAVE_DRIP, 1.0f)
     }
 
     DisposableEffect(Unit) {
@@ -235,7 +235,10 @@ fun CaveAndBasinView(
                 hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                    showingJournal = false }
+                    showingJournal = false },
+                onResetGame = {
+                    viewModel.resetForNewGame()
+                }
             )
         }
     }

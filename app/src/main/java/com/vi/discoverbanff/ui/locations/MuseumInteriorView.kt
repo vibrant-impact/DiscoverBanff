@@ -272,6 +272,9 @@ fun MuseumInteriorView(
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
                     showingJournal = false
+                },
+                onResetGame = {
+                    viewModel.resetForNewGame()
                 }
             )
         }

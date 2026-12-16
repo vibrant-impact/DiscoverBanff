@@ -1,5 +1,6 @@
 package com.vibrantimpact.discoverbanff.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,9 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -20,11 +22,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
@@ -37,11 +47,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.vibrantimpact.discoverbanff.data.GameSaveManager
 import com.vibrantimpact.discoverbanff.data.Photo
 
 /**
  * Bottom sheet modal displaying captured historical photos, collection counts,
- * field notes, and the generated reward/discount code status.
+ * field notes, researcher rank progress, and a game reset option.
  */
 @Composable
 fun JournalView(
@@ -51,16 +62,19 @@ fun JournalView(
     researcherRank: String,
     researcherRankMessage: String,
     hasObservatoryLogbookEntry: Boolean = false,
+    onResetGame: () -> Unit = {},
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    var showResetConfirmation by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .background(Color(0xFF16181D))
             .statusBarsPadding()
+            .navigationBarsPadding()
             .padding(16.dp)
     ) {
         Row(
@@ -87,7 +101,7 @@ fun JournalView(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 12.dp)
+                .padding(top = 12.dp, bottom = 10.dp)
                 .background(Color(0xFF22262F), RoundedCornerShape(16.dp))
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -101,12 +115,12 @@ fun JournalView(
                 Text("$photoCount / $totalPhotoCount", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = Color.White)
             }
 
-            Divider(color = Color.White.copy(alpha = 0.1f))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
 
             Text(researcherRankMessage, fontSize = 13.sp, color = Color.LightGray)
             Text("Capture all 9 clues and solve the Curator's puzzle to earn Master Lorekeeper status.", fontSize = 13.sp, color = Color.LightGray)
 
-            Divider(color = Color.White.copy(alpha = 0.1f))
+            HorizontalDivider(color = Color.White.copy(alpha = 0.1f))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -121,6 +135,29 @@ fun JournalView(
                     color = if (researcherRank == "Curious Visitor") Color(0xFFFFD54F) else Color(0xFF66BB6A)
                 )
             }
+        }
+
+        // Reset Game Button
+        OutlinedButton(
+            onClick = { showResetConfirmation = true },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 12.dp),
+            border = BorderStroke(1.dp, Color(0xFFFF8A80).copy(alpha = 0.65f)),
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Replay,
+                contentDescription = null,
+                tint = Color(0xFFFF8A80),
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Reset Game",
+                color = Color(0xFFFF8A80),
+                fontWeight = FontWeight.Bold
+            )
         }
 
         if (journalPhotos.isEmpty() && !hasObservatoryLogbookEntry) {
@@ -143,7 +180,10 @@ fun JournalView(
                 )
             }
         } else {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
                 if (hasObservatoryLogbookEntry) {
                     item {
                         val storyLeadResId = context.resources.getIdentifier(
@@ -215,7 +255,6 @@ fun JournalView(
                         horizontalArrangement = Arrangement.spacedBy(14.dp),
                         verticalAlignment = Alignment.Top
                     ) {
-                        // Mini polaroid snapshot preview
                         Column(
                             modifier = Modifier
                                 .rotate(rotation)
@@ -268,5 +307,30 @@ fun JournalView(
                 }
             }
         }
+    }
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text("Reset Game?") },
+            text = { Text("This will clear your collected photos, bag items, and story progress so you can start over from the beginning.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetConfirmation = false
+                        GameSaveManager.clearSavedGame(context)
+                        onResetGame()
+                        onDismiss()
+                    }
+                ) {
+                    Text("Reset", color = Color(0xFFFF8A80), fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmation = false }) {
+                    Text("Cancel")
+                }
+            }
+        )
     }
 }

@@ -245,7 +245,10 @@ fun HotSpringsView(
                 hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                    showingJournal = false }
+                    showingJournal = false },
+                onResetGame = {
+                    viewModel.resetForNewGame()
+                }
             )
         }
     }

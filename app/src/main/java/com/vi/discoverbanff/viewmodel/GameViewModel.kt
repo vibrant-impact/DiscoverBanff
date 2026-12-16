@@ -124,11 +124,15 @@ class GameViewModel : ViewModel() {
         }
         collectedInventoryItemIDs = collectedInventoryItemIDs + item.id
         updateCollectedFlag(item)
+
+        notifyStateChanged()
     }
 
     fun useInventoryItem(item: InventoryItem) {
         if (!collectedInventoryItemIDs.contains(item.id)) return
         usedInventoryItemIDs = usedInventoryItemIDs + item.id
+
+        notifyStateChanged()
     }
 
     fun hasInventoryItem(item: InventoryItem): Boolean {
@@ -150,6 +154,8 @@ class GameViewModel : ViewModel() {
     fun saveObservatoryLogbookToJournal() {
         hasReadObservatoryLogbook = true
         hasCollectedObservatoryJournalLead = true
+
+        notifyStateChanged()
     }
 
     private fun updateCollectedFlag(item: InventoryItem) {
@@ -216,6 +222,102 @@ class GameViewModel : ViewModel() {
     fun selectLocationLead(lead: LocationLead) {
         if (!isLocationLeadAvailable(lead)) return
         currentLocation = lead.location
+
+        notifyStateChanged()
+    }
+
+    // MARK: - Persistence Callback
+    var onStateChanged: (() -> Unit)? = null
+
+    fun notifyStateChanged() {
+        onStateChanged?.invoke()
+    }
+
+    @Suppress("LongParameterList")
+    fun applySavedProgress(
+        restoredStartedGame: Boolean,
+        restoredLocation: LocationId,
+        restoredOpenedMailbox: Boolean,
+        restoredReadMailboxNote: Boolean,
+        restoredCollectedShovel: Boolean,
+        restoredMuseumDoorUnlocked: Boolean,
+        restoredSeenReturnFromLairMessage: Boolean,
+        restoredCollectedGaffHook: Boolean,
+        restoredOpenedFallsCanister: Boolean,
+        restoredCollectedWoodenMatches: Boolean,
+        restoredOpenedBasinChest: Boolean,
+        restoredCollectedVintageBrassToken: Boolean,
+        restoredPhotographedGhostBride: Boolean,
+        restoredFoundCafeLead: Boolean,
+        restoredEnteredSnowyOwlCafe: Boolean,
+        restoredTradedVintageBrassToken: Boolean,
+        restoredCollectedObservatoryStoryLead: Boolean,
+        restoredCollectedObservatoryLockerKey: Boolean,
+        restoredMeltedWeatherStationDoorIce: Boolean,
+        restoredReadObservatoryLogbook: Boolean,
+        restoredCollectedObservatoryJournalLead: Boolean,
+        restoredOpenedObservatoryLocker: Boolean,
+        restoredCollectedRustyCrowbar: Boolean,
+        restoredOpenedMinnewankaCrate: Boolean,
+        restoredCollectedWoodcuttersAxe: Boolean,
+        restoredBrokenCaveEntranceBoards: Boolean,
+        restoredTriggeredIcicleFall: Boolean,
+        restoredWokenInBigfootLair: Boolean,
+        restoredInspectedLairExit: Boolean,
+        restoredMetBigfootFamily: Boolean,
+        restoredInspectedLostLemonMine: Boolean,
+        restoredTakenBigfootEvidencePhoto: Boolean,
+        restoredEscapedBigfootLair: Boolean,
+        restoredReturnedFromBigfootLair: Boolean,
+        restoredFoundGoldNuggetInPocket: Boolean,
+        restoredSpokenToCuratorAfterLair: Boolean,
+        restoredShowMuseumWakeUpAfterLair: Boolean,
+        restoredCollectedInventoryIds: Set<String>,
+        restoredUsedInventoryIds: Set<String>,
+        restoredPhotoIds: Set<String>,
+        restoredSolvedCuratorPuzzle: Boolean
+    ) {
+        hasStartedGame = restoredStartedGame
+        currentLocation = restoredLocation
+        hasOpenedMailbox = restoredOpenedMailbox
+        hasReadMailboxNote = restoredReadMailboxNote
+        hasCollectedShovel = restoredCollectedShovel
+        isMuseumDoorUnlocked = restoredMuseumDoorUnlocked
+        hasSeenReturnFromLairMessage = restoredSeenReturnFromLairMessage
+        hasCollectedGaffHook = restoredCollectedGaffHook
+        hasOpenedFallsCanister = restoredOpenedFallsCanister
+        hasCollectedWoodenMatches = restoredCollectedWoodenMatches
+        hasOpenedBasinChest = restoredOpenedBasinChest
+        hasCollectedVintageBrassToken = restoredCollectedVintageBrassToken
+        hasPhotographedGhostBride = restoredPhotographedGhostBride
+        hasFoundCafeLead = restoredFoundCafeLead
+        hasEnteredSnowyOwlCafe = restoredEnteredSnowyOwlCafe
+        hasTradedVintageBrassToken = restoredTradedVintageBrassToken
+        hasCollectedObservatoryStoryLead = restoredCollectedObservatoryStoryLead
+        hasCollectedObservatoryLockerKey = restoredCollectedObservatoryLockerKey
+        hasMeltedWeatherStationDoorIce = restoredMeltedWeatherStationDoorIce
+        hasReadObservatoryLogbook = restoredReadObservatoryLogbook
+        hasCollectedObservatoryJournalLead = restoredCollectedObservatoryJournalLead
+        hasOpenedObservatoryLocker = restoredOpenedObservatoryLocker
+        hasCollectedRustyCrowbar = restoredCollectedRustyCrowbar
+        hasOpenedMinnewankaCrate = restoredOpenedMinnewankaCrate
+        hasCollectedWoodcuttersAxe = restoredCollectedWoodcuttersAxe
+        hasBrokenCaveEntranceBoards = restoredBrokenCaveEntranceBoards
+        hasTriggeredIcicleFall = restoredTriggeredIcicleFall
+        hasWokenInBigfootLair = restoredWokenInBigfootLair
+        hasInspectedLairExit = restoredInspectedLairExit
+        hasMetBigfootFamily = restoredMetBigfootFamily
+        hasInspectedLostLemonMine = restoredInspectedLostLemonMine
+        hasTakenBigfootEvidencePhoto = restoredTakenBigfootEvidencePhoto
+        hasEscapedBigfootLair = restoredEscapedBigfootLair
+        hasReturnedFromBigfootLair = restoredReturnedFromBigfootLair
+        hasFoundGoldNuggetInPocket = restoredFoundGoldNuggetInPocket
+        hasSpokenToCuratorAfterLair = restoredSpokenToCuratorAfterLair
+        shouldShowMuseumWakeUpAfterLair = restoredShowMuseumWakeUpAfterLair
+        collectedInventoryItemIDs = restoredCollectedInventoryIds
+        usedInventoryItemIDs = restoredUsedInventoryIds
+        photoIDs = restoredPhotoIds
+        hasSolvedCuratorPuzzle = restoredSolvedCuratorPuzzle
     }
 
     fun finishBigfootLairSequence() {
@@ -224,6 +326,8 @@ class GameViewModel : ViewModel() {
         hasFoundGoldNuggetInPocket = false
         shouldShowMuseumWakeUpAfterLair = true
         currentLocation = LocationId.MUSEUM_EXTERIOR
+
+        notifyStateChanged()
     }
 
     // MARK: - Journal Photos

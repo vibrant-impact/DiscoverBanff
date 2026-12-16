@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.sp
 import com.vibrantimpact.discoverbanff.audio.GameSound
 import com.vibrantimpact.discoverbanff.audio.SoundManager
 import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Cinematic narrative blackout overlay in Bigfoot's Lair.
@@ -40,13 +41,13 @@ fun BigfootLairBlackoutView(
 
     // Sequenced fade-in and timer triggers
     LaunchedEffect(Unit) {
-        SoundManager.shared.play(GameSound.BLACKOUT_RUMBLE, 0.85f)
+        SoundManager.shared.play(GameSound.BLACKOUT_RUMBLE, 1.5f)
         opacity.animateTo(1f, tween(2000))
-        delay(800)
+        delay(800.milliseconds)
         messageOpacity.animateTo(1f, tween(800))
-        delay(1900)
+        delay(1900.milliseconds)
         finalMessageOpacity.animateTo(1f, tween(1800))
-        delay(2500)
+        delay(2000.milliseconds)
         onFinished()
     }
 

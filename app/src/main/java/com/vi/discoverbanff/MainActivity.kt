@@ -11,10 +11,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import com.vibrantimpact.discoverbanff.audio.HapticsManager
 import com.vibrantimpact.discoverbanff.audio.SoundManager
+import com.vibrantimpact.discoverbanff.data.GameSaveManager
 import com.vibrantimpact.discoverbanff.data.LocationId
 import com.vibrantimpact.discoverbanff.ui.components.WelcomeView
 import com.vibrantimpact.discoverbanff.ui.locations.*
@@ -22,7 +24,7 @@ import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 
 /**
  * Main application entry point. Initializes audio and haptic subsystems,
- * configures volume streams, and sets up the root Jetpack Compose UI content.
+ * restores/persists game progress, and sets up the root Jetpack Compose UI content.
  */
 class MainActivity : ComponentActivity() {
 
@@ -38,8 +40,20 @@ class MainActivity : ComponentActivity() {
         SoundManager.initialize(applicationContext)
         HapticsManager.initialize(applicationContext)
 
+        // Restore any saved progress from previous sessions
+        GameSaveManager.restoreGame(applicationContext, gameViewModel)
+        gameViewModel.onStateChanged = {
+            GameSaveManager.saveGame(applicationContext, gameViewModel)
+        }
+
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
+                LaunchedEffect(gameViewModel.hasStartedGame, gameViewModel.currentLocation) {
+                    if (gameViewModel.hasStartedGame) {
+                        GameSaveManager.saveGame(applicationContext, gameViewModel)
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -52,6 +66,13 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (gameViewModel.hasStartedGame) {
+            GameSaveManager.saveGame(applicationContext, gameViewModel)
         }
     }
 }
