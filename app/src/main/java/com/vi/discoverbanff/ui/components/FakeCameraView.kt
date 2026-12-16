@@ -7,16 +7,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,15 +87,15 @@ fun FakeCameraView(
             )
     ) {
         if (showingPolaroid) {
-            // Polaroid card view with clue letter and historical background
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(22.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -112,16 +112,15 @@ fun FakeCameraView(
                     )
                 }
 
-                // Polaroid Card
                 Column(
                     modifier = Modifier
-                        .padding(horizontal = 24.dp)
+                        .padding(horizontal = 16.dp)
                         .rotate(-2f)
                         .shadow(16.dp, RoundedCornerShape(8.dp))
                         .background(Color.White, RoundedCornerShape(8.dp))
-                        .padding(18.dp),
+                        .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (imageResId != 0) {
                         Image(
@@ -130,7 +129,7 @@ fun FakeCameraView(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(260.dp)
+                                .height(220.dp)
                                 .clip(RoundedCornerShape(8.dp))
                         )
                     }
@@ -153,11 +152,9 @@ fun FakeCameraView(
                     }
                 }
 
-                // Historical Note Card
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding()
                         .background(Color.White.copy(alpha = 0.08f), RoundedCornerShape(18.dp))
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -168,11 +165,11 @@ fun FakeCameraView(
                 }
             }
         } else {
-            // Live camera viewfinder screen
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
@@ -190,12 +187,10 @@ fun FakeCameraView(
 
                 Text(photo.photoName, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White)
 
-                // Viewfinder reticle overlay
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .statusBarsPadding()
-                        .height(340.dp)
+                        .height(280.dp)
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(28.dp))
                         .border(4.dp, Color.White.copy(alpha = 0.85f), RoundedCornerShape(28.dp)),
@@ -213,17 +208,16 @@ fun FakeCameraView(
                         imageVector = Icons.Outlined.CropFree,
                         contentDescription = null,
                         tint = Color.White.copy(alpha = 0.9f),
-                        modifier = Modifier.size(90.dp)
+                        modifier = Modifier.size(84.dp)
                     )
                 }
 
                 Text("Snap the Pic", fontSize = 12.sp, color = Color.White.copy(alpha = 0.55f))
 
-                // Circular shutter button
                 Box(
                     modifier = Modifier
-                        .padding(bottom = 24.dp)
-                        .size(82.dp)
+                        .padding(bottom = 12.dp)
+                        .size(78.dp)
                         .background(Color.White, CircleShape)
                         .clickable {
                             scope.launch {
@@ -238,14 +232,13 @@ fun FakeCameraView(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(68.dp)
+                            .size(64.dp)
                             .border(4.dp, Color.Black.copy(alpha = 0.35f), CircleShape)
                     )
                 }
             }
         }
 
-        // Full-screen white flash overlay
         if (flashOpacity.value > 0f) {
             Box(
                 modifier = Modifier

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -164,7 +165,6 @@ fun MuseumExteriorView(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .blur(wakeUpBlur.value.dp)
         ) {
             ImageSceneView(

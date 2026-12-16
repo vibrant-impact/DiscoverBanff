@@ -1,22 +1,17 @@
 package com.vibrantimpact.discoverbanff.ui.locations
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Book
 import androidx.compose.material.icons.filled.MeetingRoom
-import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -38,9 +33,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.vibrantimpact.discoverbanff.audio.AmbientSound
 import com.vibrantimpact.discoverbanff.audio.GameSound
 import com.vibrantimpact.discoverbanff.audio.SoundManager
@@ -51,6 +44,7 @@ import com.vibrantimpact.discoverbanff.ui.components.CuratorEndingView
 import com.vibrantimpact.discoverbanff.ui.components.ImageSceneView
 import com.vibrantimpact.discoverbanff.ui.components.InventoryView
 import com.vibrantimpact.discoverbanff.ui.components.JournalView
+import com.vibrantimpact.discoverbanff.ui.hud.TopHUDView
 import com.vibrantimpact.discoverbanff.viewmodel.GameViewModel
 
 /**
@@ -202,74 +196,47 @@ fun MuseumInteriorView(
             }
         )
 
-        // Readability Gradients
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp)
-                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.72f), Color.Transparent)))
-        )
-
+        // Bottom Readability Gradient
         Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(280.dp)
+                .height(180.dp)
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.78f))))
         )
 
-        // Top and Bottom HUD Controls
-        Column(
+        // Persistent Top HUD (handles status bar padding + responsive title/button layout)
+        TopHUDView(
+            locationTitle = "Banff Park Museum",
+            locationSubtitle = "A Historical Treasure Trove",
+            onBagTapped = {
+                SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                showingInventory = true
+            },
+            onJournalTapped = {
+                SoundManager.shared.play(GameSound.CLICK, 0.5f)
+                showingJournal = true
+            },
+            modifier = Modifier.align(Alignment.TopCenter)
+        )
+
+        // Bottom Exit Button (kept clear of 3-button navigation bar)
+        OutlinedButton(
+            onClick = {
+                SoundManager.shared.play(GameSound.WOOSH, 0.85f)
+                viewModel.currentLocation = LocationId.MUSEUM_EXTERIOR
+            },
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 18.dp),
-            verticalArrangement = Arrangement.SpaceBetween
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+            shape = RoundedCornerShape(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column {
-                    Text("Banff Park Museum", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                    Text("A Historical Treasure Trove", fontSize = 14.sp, color = Color.White.copy(alpha = 0.85f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { showingJournal = true },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFFD54F)),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Icon(Icons.Default.Book, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text("Journal", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    OutlinedButton(
-                        onClick = { showingInventory = true },
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFFF9800)),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
-                        Icon(Icons.Default.Work, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.size(4.dp))
-                        Text("Bag", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            OutlinedButton(
-                onClick = {
-                    SoundManager.shared.play(GameSound.WOOSH, 0.85f)
-                    viewModel.currentLocation = LocationId.MUSEUM_EXTERIOR },
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Icon(Icons.Default.MeetingRoom, contentDescription = null)
-                Spacer(modifier = Modifier.size(8.dp))
-                Text("Outside")
-            }
+            Icon(Icons.Default.MeetingRoom, contentDescription = null)
+            Spacer(modifier = Modifier.size(8.dp))
+            Text("Outside")
         }
     }
 
@@ -283,9 +250,13 @@ fun MuseumInteriorView(
 
     if (showingInventory) {
         ModalBottomSheet(onDismissRequest = { showingInventory = false }) {
-            InventoryView(items = viewModel.inventory, onDismiss = {
-                SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                showingInventory = false })
+            InventoryView(
+                items = viewModel.inventory,
+                onDismiss = {
+                    SoundManager.shared.play(GameSound.CLOSE, 0.45f)
+                    showingInventory = false
+                }
+            )
         }
     }
 
@@ -300,7 +271,8 @@ fun MuseumInteriorView(
                 hasObservatoryLogbookEntry = viewModel.hasCollectedObservatoryJournalLead,
                 onDismiss = {
                     SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                    showingJournal = false }
+                    showingJournal = false
+                }
             )
         }
     }

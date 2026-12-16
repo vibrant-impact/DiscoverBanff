@@ -110,7 +110,6 @@ fun LetterScrapPuzzleView(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
                 .background(Color.White.copy(alpha = 0.07f), RoundedCornerShape(18.dp))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)

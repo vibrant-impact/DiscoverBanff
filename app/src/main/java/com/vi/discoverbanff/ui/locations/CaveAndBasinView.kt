@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Alignment.Companion.BottomCenter
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -161,9 +163,9 @@ fun CaveAndBasinView(
                 SoundManager.shared.play(GameSound.LOCATION_TRAVEL, 0.5f)
                 viewModel.currentLocation = LocationId.MUSEUM_INTERIOR },
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(BottomCenter)
                 .fillMaxWidth()
-                .statusBarsPadding()
+                .navigationBarsPadding()
                 .padding(16.dp),
             shape = RoundedCornerShape(12.dp)
         ) {

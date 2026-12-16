@@ -10,15 +10,17 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
@@ -67,7 +69,6 @@ fun BigfootEvidenceCameraView(
     val flashOpacity = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
 
-    // Resolve drawable resource IDs for before and after capture states
     val lairImageResId = remember {
         context.resources.getIdentifier("camera_bigfoot_in_lair", "drawable", context.packageName)
     }
@@ -85,18 +86,19 @@ fun BigfootEvidenceCameraView(
             )
     ) {
         if (hasTakenPhoto) {
-            // Post-capture polaroid result showing the creature disappeared
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .statusBarsPadding()
-                    .padding(24.dp),
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
                 Text(
                     text = "Photo Captured",
-                    fontSize = 26.sp,
+                    fontSize = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
                 )
@@ -107,9 +109,9 @@ fun BigfootEvidenceCameraView(
                         .rotate(2f)
                         .shadow(16.dp, RoundedCornerShape(8.dp))
                         .background(Color.White, RoundedCornerShape(8.dp))
-                        .padding(18.dp),
+                        .padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     if (emptyCaveImageResId != 0) {
                         Image(
@@ -118,7 +120,7 @@ fun BigfootEvidenceCameraView(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(260.dp)
+                                .height(220.dp)
                                 .clip(RoundedCornerShape(8.dp))
                         )
                     }
@@ -144,10 +146,11 @@ fun BigfootEvidenceCameraView(
                 }
             }
         } else {
-            // Active camera viewfinder screen
             Column(
                 modifier = Modifier
                     .fillMaxSize()
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.SpaceBetween
@@ -168,11 +171,10 @@ fun BigfootEvidenceCameraView(
                     )
                 }
 
-                // Viewfinder framing Bigfoot in the lair
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(380.dp)
+                        .height(310.dp)
                         .padding(horizontal = 16.dp)
                         .clip(RoundedCornerShape(28.dp))
                         .border(4.dp, Color.White.copy(alpha = 0.9f), RoundedCornerShape(28.dp)),
@@ -210,11 +212,10 @@ fun BigfootEvidenceCameraView(
                     }
                 }
 
-                // Shutter button trigger
                 Box(
                     modifier = Modifier
-                        .padding(bottom = 24.dp)
-                        .size(82.dp)
+                        .padding(bottom = 12.dp)
+                        .size(78.dp)
                         .background(Color.White, CircleShape)
                         .clickable {
                             scope.launch {
@@ -230,14 +231,13 @@ fun BigfootEvidenceCameraView(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(68.dp)
+                            .size(64.dp)
                             .border(4.dp, Color.Black.copy(alpha = 0.35f), CircleShape)
                     )
                 }
             }
         }
 
-        // Screen-wide white camera flash overlay
         if (flashOpacity.value > 0f) {
             Box(
                 modifier = Modifier

@@ -5,15 +5,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -87,11 +87,12 @@ fun CombinationLockView(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .background(Color(0xFF1E2126), RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-            .padding(24.dp),
+            .navigationBarsPadding()
+            .imePadding()
+            .padding(start = 24.dp, end = 24.dp, top = 20.dp, bottom = 36.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Drag handle indicator
         Box(
@@ -119,17 +120,19 @@ fun CombinationLockView(
         // 4-digit mechanical dial row
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(vertical = 6.dp)
+            modifier = Modifier.padding(vertical = 4.dp)
         ) {
             for (i in 0 until 4) {
                 LockDial(
                     value = digits[i],
                     onIncrement = {
                         SoundManager.shared.play(GameSound.CLICK, 0.85f)
-                        digits[i] = (digits[i] + 1) % 10 },
+                        digits[i] = (digits[i] + 1) % 10
+                    },
                     onDecrement = {
                         SoundManager.shared.play(GameSound.CLICK, 0.85f)
-                        digits[i] = (digits[i] + 9) % 10 }
+                        digits[i] = (digits[i] + 9) % 10
+                    }
                 )
             }
         }

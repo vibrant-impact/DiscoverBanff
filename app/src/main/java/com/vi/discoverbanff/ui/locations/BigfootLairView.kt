@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -122,7 +121,6 @@ fun BigfootLairView(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .statusBarsPadding()
                 .blur(wakeUpBlur.value.dp)
         ) {
             ImageSceneView(
@@ -156,6 +154,7 @@ fun BigfootLairView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent)))
+                    .statusBarsPadding()
                     .padding(16.dp)
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -257,7 +256,8 @@ fun BigfootLairView(
             },
             onDismiss = {
                 SoundManager.shared.play(GameSound.CLOSE, 0.45f)
-                showingBigfootCamera = false }
+                showingBigfootCamera = false
+            }
         )
     }
 }
