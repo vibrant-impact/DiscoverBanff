@@ -1,18 +1,23 @@
 package com.vibrantimpact.discoverbanff.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,7 +27,6 @@ import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.FormatQuote
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
@@ -100,113 +104,128 @@ fun WelcomeView(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Title Header Section
+            // Scrollable upper content so large system fonts never push buttons off-screen
             Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 16.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Text(
-                    text = "The Curator’s",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.9f)
-                )
-                Text(
-                    text = "Banff Mystery",
-                    fontSize = 44.sp,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = FontFamily.Serif,
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.shadow(8.dp)
-                )
-                Text(
-                    text = "A story-driven scavenger hunt through Banff",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White.copy(alpha = 0.78f),
-                    textAlign = TextAlign.Center
-                )
-            }
+                // Title Header Section
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text(
+                        text = "The Curator’s",
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.9f)
+                    )
+                    Text(
+                        text = "Banff Mystery",
+                        fontSize = 44.sp,
+                        fontWeight = FontWeight.Black,
+                        fontFamily = FontFamily.Serif,
+                        color = Color.White,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.shadow(8.dp)
+                    )
+                    Text(
+                        text = "A story-driven scavenger hunt through Banff",
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White.copy(alpha = 0.78f),
+                        textAlign = TextAlign.Center
+                    )
+                }
 
-            // Promotional Banner Artwork
-            if (bannerResId != 0) {
-                Image(
-                    painter = painterResource(id = bannerResId),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
+                // Promotional Banner Artwork
+                if (bannerResId != 0) {
+                    Image(
+                        painter = painterResource(id = bannerResId),
+                        contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(22.dp))
+                            .border(1.dp, Color(0xFF2196F3), RoundedCornerShape(22.dp))
+                    )
+                }
+
+                // Prologue Story Card
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(22.dp))
-                        .border(1.dp, Color(0xFF2196F3), RoundedCornerShape(22.dp))
-                )
+                        .background(Color.Black.copy(alpha = 0.48f), RoundedCornerShape(22.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.FormatQuote,
+                            contentDescription = null,
+                            tint = Color.Yellow,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Curator’s Message",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    Text(
+                        text = "Research key historical sites across Banff, and photograph its history before the museum’s story disappears for good.",
+                        fontSize = 14.sp,
+                        color = Color.White.copy(alpha = 0.86f),
+                        lineHeight = 20.sp
+                    )
+                }
+
+                // Key Feature Highlights Row
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    WelcomeFeatureRow(
+                        icon = Icons.Default.Map,
+                        titleTop = "Gather",
+                        titleBottom = "Research",
+                        modifier = Modifier.weight(1f)
+                    )
+                    WelcomeFeatureRow(
+                        icon = Icons.Default.Search,
+                        titleTop = "Collect",
+                        titleBottom = "Items",
+                        modifier = Modifier.weight(1f)
+                    )
+                    WelcomeFeatureRow(
+                        icon = Icons.Default.CameraAlt,
+                        titleTop = "Take",
+                        titleBottom = "Photos",
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
 
-            // Prologue Story Card
+            // Pinned Navigation & Action Buttons
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color.Black.copy(alpha = 0.48f), RoundedCornerShape(22.dp))
-                    .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Default.FormatQuote,
-                        contentDescription = null,
-                        tint = Color.Yellow,
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(
-                        text = "Curator’s Message",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                    )
-                }
-                Text(
-                    text = "Research key historical sites across Banff, and photograph its history before the museum’s story disappears for good.",
-                    fontSize = 14.sp,
-                    color = Color.White.copy(alpha = 0.86f),
-                    lineHeight = 20.sp
-                )
-            }
-
-            // Key Feature Highlights Row
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                WelcomeFeatureRow(
-                    icon = Icons.Default.Map,
-                    titleTop = "Gather",
-                    titleBottom = "Research",
-                    modifier = Modifier.weight(1f)
-                )
-                WelcomeFeatureRow(
-                    icon = Icons.Default.Search,
-                    titleTop = "Collect",
-                    titleBottom = "Items",
-                    modifier = Modifier.weight(1f)
-                )
-                WelcomeFeatureRow(
-                    icon = Icons.Default.CameraAlt,
-                    titleTop = "Take",
-                    titleBottom = "Photos",
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            // Navigation & Action Buttons
-            Column(
-                modifier = Modifier.fillMaxWidth(),
+                    .padding(top = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -217,7 +236,8 @@ fun WelcomeView(
                     },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
+                        .heightIn(min = 50.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color.Yellow,
                         contentColor = Color.Black
@@ -226,27 +246,37 @@ fun WelcomeView(
                 ) {
                     Icon(Icons.Default.PlayArrow, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("Begin Investigation", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = "Begin Investigation",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center
+                    )
                 }
 
                 OutlinedButton(
                     onClick = { showingHowToPlay = true },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(46.dp),
+                        .heightIn(min = 46.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                    border = androidx.compose.foundation.BorderStroke(0.75.dp, Color.White),
+                    border = BorderStroke(1.dp, Color.White),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(Icons.AutoMirrored.Filled.HelpOutline, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("How to Play")
+                    Text(
+                        text = "How to Play",
+                        textAlign = TextAlign.Center
+                    )
                 }
 
                 Text(
                     text = "Banff Park Museum Historical Scavenger Hunt",
                     fontSize = 12.sp,
-                    color = Color.White.copy(alpha = 0.55f)
+                    color = Color.White.copy(alpha = 0.55f),
+                    textAlign = TextAlign.Center
                 )
             }
         }
@@ -308,6 +338,7 @@ private fun HowToPlaySheet(onDone: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
